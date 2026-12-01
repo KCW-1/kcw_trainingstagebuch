@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gcMd1cnDgR6VqQCqrZlKpjbFaPEzKQ37/xidkW8UxoA=' 'sha256-DiHfCrzjZ3fhP84kbpvKJtnBFb0BbAXilwnJIb5ygE4=' 'sha256-hFS9jjRDa5tUV7A9nHS0sCqtPiFaww6y3aSThC+SPKk=' https://www.gstatic.com/firebasejs/10.14.1/ https://unpkg.com/lucide@0.544.0/ https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://unpkg.com https://www.gstatic.com; frame-src https://kcw-trainingstagebuch.firebaseapp.com; manifest-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gcMd1cnDgR6VqQCqrZlKpjbFaPEzKQ37/xidkW8UxoA=' 'sha256-DiHfCrzjZ3fhP84kbpvKJtnBFb0BbAXilwnJIb5ygE4=' 'sha256-4pTRZApCVF0dYYpJcYdowwyveM98LWmZ17OXP+vZpXE=' https://www.gstatic.com/firebasejs/10.14.1/ https://unpkg.com/lucide@0.544.0/ https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://unpkg.com https://www.gstatic.com; frame-src https://kcw-trainingstagebuch.firebaseapp.com; manifest-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsbeteiligung</title>
@@ -433,6 +433,25 @@ window.TB_ICONS = {
   .prank.p1 .pinfo b{color:var(--ink-950);}
   .prank.p1 .pinfo em{color:var(--sand-700);}
   .prank .pinfo em{font-style:normal;font-size:12.5px;color:var(--text-muted);font-variant-numeric:tabular-nums;}
+  .podsel{display:flex;align-items:center;gap:10px;margin:0 0 12px;}
+  .podsel label{font-size:13px;font-weight:600;color:var(--text-muted);}
+  .podsel select{min-width:0;flex:0 1 240px;}
+  #podiumMore:empty{display:none;}
+  #podiumMore{margin-top:10px;}
+  .podme{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--radius-card);
+    border:1px dashed var(--border-strong);background:var(--surface-card);}
+  .podme .pos{width:32px;height:32px;flex:none;border-radius:var(--radius-pill);display:grid;place-items:center;
+    font:800 14px/1 var(--font-sans);background:var(--surface-sunken);color:var(--text-strong);}
+  .podme .pinfo{display:flex;flex-direction:column;gap:1px;min-width:0;}
+  .podme .pinfo b{font:700 15px/1.2 var(--font-sans);color:var(--text-strong);}
+  .podme .pinfo em{font-style:normal;font-size:12.5px;color:var(--text-muted);font-variant-numeric:tabular-nums;}
+  .podlist{list-style:none;margin:0;padding:4px 0;}
+  .podlist li{display:flex;align-items:center;gap:12px;padding:9px 16px;border-top:1px solid var(--border-subtle);}
+  .podlist li:first-child{border-top:0;}
+  .podlist .pos{width:28px;flex:none;text-align:right;font:700 14px/1 var(--font-sans);color:var(--text-muted);font-variant-numeric:tabular-nums;}
+  .podlist .nm{flex:1;min-width:0;color:var(--text-strong);overflow-wrap:anywhere;}
+  .podlist .pt{font-size:13.5px;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .podlist .podcap{display:block;padding:12px 16px 4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);border-top:0;}
 
   .badges{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));}
   .badges>[hidden]{display:none !important;}
@@ -1087,7 +1106,9 @@ Das ist ein einmaliger Stand, kein Abo: Kommen neue Termine dazu oder ändert si
 
         <section>
           <h2 id="podiumHead">Podium des Monats</h2>
+          <div class="podsel"><label for="podMonth">Monat</label><select id="podMonth"></select></div>
           <div class="podium" id="podiumBox"></div>
+          <div id="podiumMore"></div>
         </section>
 
         <section id="duelSection" hidden>
@@ -3048,7 +3069,7 @@ Einspielen ersetzt alles, was gerade in der Datenbank steht, und fragt vorher na
     if (!stufen.length) stufen.push("Abzeichen sind bei euch abgeschaltet.");
 
     var extra = stufen.concat([
-      "Im Podium des Monats zählen die Punkte des laufenden Kalendermonats. Öffentlich stehen die besten drei, deinen eigenen Platz siehst du nur hier.",
+      "Im Podium des Monats zählen die Punkte des laufenden Kalendermonats. Öffentlich stehen die besten drei, die Podien der vergangenen Monate lassen sich über die Auswahl ansehen. Deinen eigenen Platz siehst nur du, hier und unter dem Podium. Bei gleichen Punkten liegt vorn, wer öfter da war, danach wer öfter vor der Bonusfrist gemeldet hat. Ist auch das gleich, teilen sie sich den Platz. Die vollständige Reihenfolge sieht nur der Trainer.",
       "Bei den Rekorden stehen deine längste Serie, dein bester Monat, deine beste Woche und der Monat mit den meisten Einheiten."
     ]);
 
@@ -3130,18 +3151,67 @@ Einspielen ersetzt alles, was gerade in der Datenbank steht, und fragt vorher na
     };
   }
 
-  function ranking(){
-    var ms = monthSessions();
-    return kader().filter(function(p){ return !nsNow(p.id); }).map(function(p){
-      return { p:p, pts: scoreIn(p.id, ms.filter(function(s){ return teamScored(p.id, s.date); })) }; })
-      .sort(function(a,b){
-        if (b.pts !== a.pts) return b.pts - a.pts;
-        return a.p.name.localeCompare(b.p.name, "de");
+  function ymNow(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1); }
+  function ymLabel(ym){ return MONLONG[+ym.slice(5,7)-1] + " " + ym.slice(0,4); }
+  /* Monate mit gewerteten Einheiten (für die Auswahl am Podium), der laufende immer dabei, neuester zuerst */
+  function podiumMonths(){
+    var seen = {}, cur = ymNow();
+    seen[cur] = true;
+    heldSessions().forEach(function(s){ seen[s.date.slice(0,7)] = true; });
+    return Object.keys(seen).sort().reverse();
+  }
+  /* Rangliste eines Monats. Reihenfolge: Punkte, bei Gleichstand öfter da (zu spät zählt mit),
+     dann öfter vor der Bonusfrist gemeldet. Ist auch das gleich, teilen sie sich den Platz
+     (1, 1, 3). Der Name bestimmt nur die Anzeigereihenfolge innerhalb eines geteilten Platzes. */
+  function rankRows(players, ms){
+    var rows = players.map(function(p){
+      var mine = ms.filter(function(s){ return teamScored(p.id, s.date); });
+      var pts = 0, yes = 0, early = 0;
+      mine.forEach(function(s){
+        var e = entry(s.id, p.id), v = effV(e, s, p.id), pt = pointsFor(e, s);
+        pts += pt;
+        if (v === "yes" || v === "late") yes++;
+        if (pt > 0 && bonusOnTime(e, s)) early++;
       });
+      return { p:p, pts:pts, yes:yes, early:early };
+    });
+    rows.sort(function(a,b){
+      if (b.pts !== a.pts) return b.pts - a.pts;
+      if (b.yes !== a.yes) return b.yes - a.yes;
+      if (b.early !== a.early) return b.early - a.early;
+      return a.p.name.localeCompare(b.p.name, "de");
+    });
+    rows.forEach(function(r, i){
+      var prev = rows[i-1];
+      r.pos = (prev && prev.pts === r.pts && prev.yes === r.yes && prev.early === r.early) ? prev.pos : i + 1;
+    });
+    rows.forEach(function(r){
+      r.shared = rows.some(function(o){ return o !== r && o.pos === r.pos; });
+      /* entschieden über Anwesenheit oder Frühmeldungen, obwohl die Punkte gleich sind */
+      var byYes = rows.some(function(o){ return o !== r && o.pts === r.pts && o.yes !== r.yes; });
+      var byEarly = rows.some(function(o){ return o !== r && o.pts === r.pts && o.yes === r.yes && o.pos !== r.pos; });
+      r.tieBy = byYes && byEarly ? "both" : byYes ? "yes" : byEarly ? "early" : "";
+    });
+    return rows;
+  }
+  /* Laufender Monat wie bisher (wer jetzt aus der Wertung ist, fehlt).
+     Vergangene Monate: wer damals mindestens eine gewertete Einheit im Team hatte. */
+  function rankingFor(ym){
+    if (!ym || ym === ymNow()) return ranking();
+    var ms = heldSessions().filter(function(s){ return s.date.slice(0,7) === ym; });
+    return rankRows(kader().filter(function(p){
+      return ms.some(function(s){
+        return teamScored(p.id, s.date) && invited(s, p.id) && !(p.since && s.date < p.since && !entry(s.id, p.id));
+      });
+    }), ms);
+  }
+  function ranking(){
+    return rankRows(kader().filter(function(p){ return !nsNow(p.id); }), monthSessions());
   }
   function rankOf(pid){
     var list = ranking();
-    for (var i=0;i<list.length;i++) if (list[i].p.id === pid) return { pos:i+1, of:list.length, pts:list[i].pts };
+    for (var i=0;i<list.length;i++) if (list[i].p.id === pid)
+      return { pos:list[i].pos, of:list.length, pts:list[i].pts, shared:list[i].shared };
     return null;
   }
 
@@ -4191,31 +4261,105 @@ Einspielen ersetzt alles, was gerade in der Datenbank steht, und fragt vorher na
     var pb = $("podiumBox");
     pb.innerHTML = "";
     var now = new Date();
-    var list = ranking().filter(function(r){ return r.pts > 0; }).slice(0,3);
+    var months = podiumMonths();
+    if (months.indexOf(podMonth) < 0) podMonth = months[0];
+    var isCur = podMonth === ymNow();
+    var sel = $("podMonth");
+    sel.innerHTML = "";
+    months.forEach(function(ym){
+      var o = el("option", null, ymLabel(ym) + (ym === ymNow() ? " (laufend)" : ""));
+      o.value = ym;
+      sel.appendChild(o);
+    });
+    sel.value = podMonth;
+    if (!sel._wired) {
+      sel._wired = true;
+      sel.addEventListener("change", function(){ podMonth = sel.value; render(); });
+    }
+    var full = rankingFor(podMonth);
+    /* alle mit Platz 1 bis 3 stehen auf dem Podium, bei geteilten Plätzen auch mehr als drei */
+    var list = full.filter(function(r){ return r.pts > 0 && r.pos <= 3; });
     if (!list.length) {
       var e0 = el("div","card");
-      e0.appendChild(el("p","empty","In diesem Monat wurde noch nichts gewertet."));
+      e0.appendChild(el("p","empty", isCur ? "In diesem Monat wurde noch nichts gewertet." : "In " + ymLabel(podMonth) + " hat niemand Punkte gesammelt."));
       e0.style.gridColumn = "1/-1";
       pb.appendChild(e0);
     } else {
-      list.forEach(function(r, i){
-        var c = el("div","prank p" + (i+1));
-        c.appendChild(el("div","pos", String(i+1)));
+      list.forEach(function(r){
+        var c = el("div","prank p" + r.pos);
+        c.appendChild(el("div","pos", String(r.pos)));
         var info = el("div","pinfo");
         info.appendChild(el("b", null, r.p.name));
-        info.appendChild(el("em", null, r.pts + " Punkte"));
+        info.appendChild(el("em", null, rankLine(r)));
         c.appendChild(info);
         pb.appendChild(c);
       });
     }
+    renderPodiumMore(full, list.length, isCur);
     setInfo("podiumHead", "Gezählt werden die Punkte im laufenden Monat, hier " + MONLONG[now.getMonth()]
-      + ". Jeden Monatsanfang beginnt die Wertung neu, damit auch Späteinsteiger eine Chance haben.\n"
-      + "Öffentlich stehen nur die besten drei. "
-      + (isTrainer() ? "Die vollständige Reihenfolge sieht niemand, jeder sieht nur seinen eigenen Platz."
-                     : "Deinen eigenen Platz siehst du unter Mein Profil."),
+      + ". Jeden Monatsanfang beginnt die Wertung neu, damit auch Späteinsteiger eine Chance haben. "
+      + "Über die Auswahl siehst du die Podien der vergangenen Monate.\n"
+      + "Bei gleichen Punkten liegt vorn, wer öfter da war (zu spät zählt mit), danach wer öfter vor der Bonusfrist gemeldet hat. "
+      + "Ist auch das gleich, teilen sie sich den Platz, der nächste Platz fällt dann weg.\n"
+      + "Öffentlich stehen nur die Plätze 1 bis 3, bei geteilten Plätzen auch mehr als drei Namen. "
+      + (isTrainer() ? "Als Trainer siehst du darunter alle Platzierungen. Spieler sehen nur das Podium und ihren eigenen Platz."
+                     : "Bist du nicht auf dem Podium, siehst nur du darunter deinen eigenen Platz."),
       "Podium des Monats");
 
     renderDuel();
+  }
+
+  var podMonth = "";
+  /* Zeile unter dem Namen: Punkte, bei Gleichstand das entscheidende Kriterium bzw. „geteilt“ */
+  function rankLine(r){
+    var t = r.pts + (r.pts === 1 ? " Punkt" : " Punkte");
+    if (r.shared) return t + ", Platz geteilt";
+    if (r.tieBy === "yes" || r.tieBy === "both") t += ", " + r.yes + " x da";
+    if (r.tieBy === "yes") return t;
+    if (r.tieBy === "early" || r.tieBy === "both") t += ", " + r.early + (r.early === 1 ? " Frühmeldung" : " Frühmeldungen");
+    return t;
+  }
+  function renderPodiumMore(full, shown, isCur){
+    var box = $("podiumMore");
+    box.innerHTML = "";
+    if (isTrainer()) {
+      var rest = full.slice(shown);
+      if (!rest.length) return;
+      var card = el("div","card");
+      var ul = el("ol","podlist");
+      ul.appendChild(el("li","podcap", shown ? "Weitere Platzierungen" : "Alle Platzierungen"));
+      rest.forEach(function(r){
+        var li = el("li");
+        li.appendChild(el("span","pos", r.pos + "."));
+        li.appendChild(el("span","nm", r.p.name));
+        li.appendChild(el("span","pt", rankLine(r)));
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+      box.appendChild(card);
+      return;
+    }
+    if (!me) return;
+    var pos = -1;
+    for (var i=0;i<full.length;i++) if (full[i].p.id === me.id) { pos = i; break; }
+    if (pos > -1 && pos < shown) return;          /* steht schon auf dem Podium */
+    var c = el("div","podme");
+    var info = el("div","pinfo");
+    if (pos < 0) {
+      c.appendChild(el("div","pos","–"));
+      info.appendChild(el("b", null, "Dein Platz"));
+      info.appendChild(el("em", null, isCur ? "Du bist gerade nicht in der Team-Wertung." : "In diesem Monat warst du nicht in der Wertung."));
+    } else if (!full[pos].pts) {
+      c.appendChild(el("div","pos","–"));
+      info.appendChild(el("b", null, "Dein Platz"));
+      info.appendChild(el("em", null, isCur ? "Noch keine Punkte in diesem Monat." : "Keine Punkte in diesem Monat."));
+    } else {
+      c.appendChild(el("div","pos", String(full[pos].pos)));
+      info.appendChild(el("b", null, "Dein Platz: " + full[pos].pos + " von " + full.length));
+      info.appendChild(el("em", null, rankLine(full[pos])));
+    }
+    c.appendChild(info);
+    box.appendChild(c);
   }
 
   var duelCache = {};
@@ -4396,7 +4540,7 @@ Einspielen ersetzt alles, was gerade in der Datenbank steht, und fragt vorher na
     tile(box, "Punkte gesamt", String(points(me.id)), null, MONLONG[now.getMonth()] + ": " + monthPoints(me.id));
     tile(box, "Quote", q.pct === null ? "–" : q.pct + " %", null, q.y + " von " + q.tot + " anwesend");
     tile(box, "Platz im Monat", rk ? String(rk.pos) : "–", rk ? "von " + rk.of : null,
-      rk && rk.pts ? rk.pts + " Punkte" : nsNow(me.id) ? "nicht im Podium" : "noch keine Punkte diesen Monat");
+      rk && rk.pts ? rk.pts + " Punkte" + (rk.shared ? ", Platz geteilt" : "") : nsNow(me.id) ? "nicht im Podium" : "noch keine Punkte diesen Monat");
     if (jokerBudget()) {
       tile(box, "Joker", String(jokersLeft(me.id)), "von " + jokerBudget(),
         jokersLeft(me.id) ? "rettet die Serie für eine Einheit" : "alle eingesetzt");
